@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "activeProvider": "bark",
+  "fallbackToLegacyPushover": true,
+  "watch": {
+    "maxMessageLength": 260,
+    "maxGoalStorageLen": 260,
+    "maxWatchGoalLength": 28,
+    "projectNameMaxLen": 24
+  },
+  "filters": {
+    "minDurationSeconds": 0,
+    "dedupEnabled": true,
+    "quietHours": {
+      "enabled": false,
+      "start": "23:00",
+      "end": "08:00"
+    }
+  },
+  "maintenance": {
+    "logRetentionDays": 30,
+    "stateRetentionDays": 7
+  },
+  "providers": {
+    "bark": {
+      "serverUrl": "https://api.day.app",
+      "group": "AI-Watch",
+      "sound": "",
+      "urgentLevel": "timeSensitive",
+      "normalLevel": "timeSensitive",
+      "timeoutSec": 15
+    },
+    "pushover": {
+      "endpoint": "https://api.pushover.net/1/messages.json",
+      "usePriority": false,
+      "urgentPriority": 1,
+      "normalPriority": 0,
+      "timeoutSec": 15
+    },
+    "pushplus": {
+      "endpoint": "https://www.pushplus.plus/send",
+      "template": "txt",
+      "channel": "wechat",
+      "timeoutSec": 15
+    },
+    "ntfy": {
+      "serverUrl": "https://ntfy.sh",
+      "urgentPriority": 4,
+      "normalPriority": 3,
+      "timeoutSec": 15
+    },
+    "webhook": {
+      "method": "POST",
+      "timeoutSec": 15
+    }
+  },
+  "projectAliases": {},
+  "agents": {
+    "claude-code": {
+      "name": "Claude Code",
+      "type": "builtin",
+      "enabled": true,
+      "logFile": "claude-pushover\\logs\\pushover-notify.log",
+      "stateDir": "claude-pushover\\state"
+    },
+    "codex-desktop": {
+      "name": "Codex Desktop",
+      "type": "builtin",
+      "enabled": true,
+      "logFile": "codex-pushover\\logs\\codex-pushover-notify.log",
+      "stateDir": "codex-pushover\\state"
+    },
+    "antigravity": {
+      "name": "Antigravity",
+      "type": "builtin",
+      "enabled": true,
+      "logFile": "logs\\antigravity.log",
+      "stateDir": "state\\antigravity"
+    },
+    "gemini-cli": {
+      "name": "Gemini CLI",
+      "type": "builtin",
+      "enabled": false,
+      "logFile": "logs\\gemini-cli.log",
+      "stateDir": "state\\gemini-cli"
+    }
+  }
+}

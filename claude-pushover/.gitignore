@@ -1,0 +1,4 @@
+# Pushover 凭据、运行状态和日志不得提交到 Git
+pushover-config.json
+state/
+logs/
