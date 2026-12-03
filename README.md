@@ -63,7 +63,7 @@ Bark / PushPlus(微信) / ntfy / Pushover / Webhook
 ### 第 1 步：下载项目并注册全局命令 `watch-notify`
 
 ```powershell
-git clone https://github.com/lizhouya/ai-watch-notify.git
+git clone https://github.com/Dabuguo9jiaru/ai-watch-notify.git
 cd ai-watch-notify
 .\scripts\register-shortcut.ps1
 . $PROFILE
