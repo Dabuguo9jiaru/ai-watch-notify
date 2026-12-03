@@ -1,7 +1,7 @@
 ﻿# AI Watch Notify - 终端控制面板 & CLI 管理入口（兼容 Windows PowerShell 5.1）
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('', 'menu', 'status', 'test', 'cleanup', 'send', 'install', 'uninstall')]
+    [ValidateSet('', 'menu', 'status', 'test', 'cleanup', 'send', 'install', 'uninstall', 'update', 'check-update')]
     [string]$Command = 'menu',
     [string]$AgentId = 'custom',
     [string]$Status = 'completed',
@@ -19,6 +19,7 @@ $RootDir = $PSScriptRoot
 Import-Module (Join-Path $RootDir 'core\NotifyCore.psm1') -Force
 Import-Module (Join-Path $RootDir 'core\Providers.psm1') -Force
 Import-Module (Join-Path $RootDir 'core\AgentManager.psm1') -Force
+Import-Module (Join-Path $RootDir 'core\Updater.psm1') -Force
 
 function Show-Dashboard {
     $settings = Get-WatchSettings
@@ -41,8 +42,14 @@ function Show-Dashboard {
     $minSec = [int]$settings.filters.minDurationSeconds
     $minSecText = if ($minSec -gt 0) { "${minSec}秒" } else { '不限制' }
 
+    $localVer = Get-LocalAppVersion
+    $updateInfo = Check-AppUpdate
+
     Write-Host ''
-    Write-Host '================ AI Watch Notify 终端控制台 ================' -ForegroundColor Cyan
+    Write-Host ("================ AI Watch Notify v{0} 终端控制台 ================" -f $localVer) -ForegroundColor Cyan
+    if ($updateInfo.HasUpdate) {
+        Write-Host ("🔔 发现新版本 v{0}（当前 v{1}），选择菜单 [6] 或运行 watch-notify update 一键更新！" -f $updateInfo.LatestVersion, $updateInfo.LocalVersion) -ForegroundColor Black -BackgroundColor Yellow
+    }
     Write-Host ("主推送通道 : {0}" -f $activeLabel) -ForegroundColor Yellow
     Write-Host ("过滤策略   : 安静时段={0} | 最短耗时={1} | 去重={2} | 手表目标≤{3}字" -f $qhText, $minSecText, ([bool]$settings.filters.dedupEnabled), $settings.watch.maxWatchGoalLength)
     Write-Host ("自动维护   : 日志保留 {0} 天 | 会话状态保留 {1} 天" -f $settings.maintenance.logRetentionDays, $settings.maintenance.stateRetentionDays)
@@ -446,6 +453,25 @@ switch ($Command) {
         Write-Host $res.Message -ForegroundColor $(if ($res.Success) { 'Green' } else { 'Red' })
         exit $(if ($res.Success) { 0 } else { 1 })
     }
+    'check-update' {
+        $info = Check-AppUpdate -Force
+        if (-not [string]::IsNullOrWhiteSpace($info.Error)) {
+            Write-Host ("检查更新失败：{0}" -f $info.Error) -ForegroundColor Red
+            exit 1
+        }
+        if ($info.HasUpdate) {
+            Write-Host ("发现新版本：v{0}（当前 v{1}）`n发布页：{2}" -f $info.LatestVersion, $info.LocalVersion, $info.ReleaseUrl) -ForegroundColor Yellow
+        }
+        else {
+            Write-Host ("当前已是最新版本：v{0}" -f $info.LocalVersion) -ForegroundColor Green
+        }
+        exit 0
+    }
+    'update' {
+        $res = Invoke-AppUpdate -DryRun:$DryRun
+        Write-Host $res.Message -ForegroundColor $(if ($res.Success) { 'Green' } else { 'Red' })
+        exit $(if ($res.Success) { 0 } else { 1 })
+    }
 }
 
 # === 交互式控制面板主循环 ===
@@ -457,6 +483,7 @@ while ($true) {
     Write-Host '  3. 发送测试通知（Dry-Run 回归 / 真实测试）'
     Write-Host '  4. 过滤与手表策略（安静时段 / 最短耗时 / 项目别名）'
     Write-Host '  5. 查看最近日志 & 清理历史状态'
+    Write-Host '  6. 检查更新 / 一键同步最新版本'
     Write-Host '  0. 退出'
     $cmd = Read-Host '请输入选项编号'
 
@@ -466,6 +493,27 @@ while ($true) {
         '3' { Invoke-TestMenu }
         '4' { Invoke-PolicyMenu }
         '5' { Show-LogsAndCleanup }
+        '6' {
+            Write-Host '正在检查 GitHub 最新版本...' -ForegroundColor Cyan
+            $info = Check-AppUpdate -Force
+            if (-not [string]::IsNullOrWhiteSpace($info.Error)) {
+                Write-Host ("检查失败：{0}" -f $info.Error) -ForegroundColor Red
+            }
+            elseif ($info.HasUpdate) {
+                Write-Host ("发现新版本 v{0}（当前 v{1}）" -f $info.LatestVersion, $info.LocalVersion) -ForegroundColor Yellow
+                if (-not [string]::IsNullOrWhiteSpace($info.ReleaseNotes)) {
+                    Write-Host ("更新说明：{0}" -f $info.ReleaseNotes) -ForegroundColor Gray
+                }
+                $confirm = Read-Host '是否立即同步更新（本地凭据与配置完全保留）？(y/n)'
+                if ($confirm -match '^[yY]') {
+                    $uRes = Invoke-AppUpdate
+                    Write-Host $uRes.Message -ForegroundColor $(if ($uRes.Success) { 'Green' } else { 'Red' })
+                }
+            }
+            else {
+                Write-Host ("当前已是最新版本（v{0}）。" -f $info.LocalVersion) -ForegroundColor Green
+            }
+        }
         '0' { break }
         default { Write-Host '无效选项，请重新输入。' -ForegroundColor Yellow }
     }

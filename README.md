@@ -99,6 +99,8 @@ watch-notify                                # 打开交互式终端控制台
 watch-notify status                         # 查看所有智能体与通道健康状态
 watch-notify test                           # 运行 29 项语法 + Dry-Run + 沙箱合并回归测试
 watch-notify cleanup                        # 清理过期日志（30天）与会话状态（7天）
+watch-notify check-update                   # 检查 GitHub 是否有新版本
+watch-notify update                         # 一键同步更新（保留本地凭据与配置）
 watch-notify install -AgentId antigravity   # 命令行一键接入指定智能体
 watch-notify uninstall -AgentId gemini-cli  # 命令行一键卸载指定智能体 Hook
 watch-notify send -AgentId train -Status completed -Project "Train" -Goal "模型训练完成"

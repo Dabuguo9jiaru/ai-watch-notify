@@ -24,6 +24,7 @@ $psFiles = @(
     'core\NotifyCore.psm1',
     'core\Providers.psm1',
     'core\AgentManager.psm1',
+    'core\Updater.psm1',
     'adapters\claude-code.ps1',
     'adapters\codex-desktop.ps1',
     'adapters\antigravity.ps1',
@@ -45,6 +46,7 @@ Write-Host "`n=== 2. 核心功能单元测试（脱敏 / 多行保留 / 短目�
 Import-Module (Join-Path $RootDir 'core\NotifyCore.psm1') -Force
 Import-Module (Join-Path $RootDir 'core\Providers.psm1') -Force
 Import-Module (Join-Path $RootDir 'core\AgentManager.psm1') -Force
+Import-Module (Join-Path $RootDir 'core\Updater.psm1') -Force
 
 $redacted = Protect-Text -Value 'api_key=sk-1234567890abcdef1234 Bearer eyJabc123 ```code```' -KnownSecrets @('MY_SECRET_123')
 Assert-True -Condition ($redacted -notmatch 'sk-1234567890' -and $redacted -notmatch 'eyJabc123' -and $redacted -notmatch 'code') -Name '敏感凭据与代码块脱敏'
@@ -186,6 +188,12 @@ try {
     }
     $provList = Get-ProviderStatusSummary -Settings (Get-DefaultSettings) -Secrets $fakeSecrets
     Assert-True -Condition ($provList.Count -eq 5 -and (Test-PushPlusConfigured -Secrets $fakeSecrets) -and (Test-NtfyConfigured -Secrets $fakeSecrets)) -Name '5 大推送通道注册与配置检测正常 (Bark/PushPlus/ntfy/Pushover/Webhook)'
+
+    # 自动更新模块版本比对单元测试
+    $localVer = Get-LocalAppVersion
+    $cmpNewer = Compare-SemVer -VersionA 'v2.2.0' -VersionB '2.1.0'
+    $cmpSame  = Compare-SemVer -VersionA 'v2.1.0' -VersionB '2.1.0'
+    Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($localVer) -and $cmpNewer -gt 0 -and $cmpSame -eq 0) -Name "自动更新版本读取与 SemVer 比对正常 (local=v$localVer)"
 }
 finally {
     Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue
