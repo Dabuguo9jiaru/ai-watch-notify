@@ -379,10 +379,11 @@ function Invoke-TestMenu {
         }
         '2' {
             $settings = Get-WatchSettings
+            $testTitle = Format-WatchTitle -AgentId 'antigravity' -ProjectName 'AI Watch Notify' -StatusShort '✅测试成功' -Settings $settings
             $res = Invoke-WatchNotification `
-                -AgentId 'claude-code' `
+                -AgentId 'antigravity' `
                 -EventName 'ConsoleTest' `
-                -Title '✅ AI Watch Notify' `
+                -Title $testTitle `
                 -MessageLines @('状态：通道测试成功', '目标：验证手机与 Garmin 手表震动提醒', ("时间：{0}" -f (Get-Date -Format 'HH:mm')), '操作：手表收到即表示链路正常') `
                 -Urgent $false `
                 -DryRun $false `

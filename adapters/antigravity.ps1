@@ -114,7 +114,7 @@ try {
             }
 
             $urgent = $true
-            $title = "👤 $projectName"
+            $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '👤需选择' -Settings $settings
             $messageLines += '状态：需要你选择'
             $messageLines += "目标：$watchTaskGoal"
             $messageLines += "时间：$timeText"
@@ -133,7 +133,7 @@ try {
             if ($termReason -eq 'ERROR' -or -not [string]::IsNullOrWhiteSpace($errText)) {
                 $urgent = $true
                 $safeErr = Limit-Text -Text (Protect-Text -Value $errText -KnownSecrets $knownSecrets) -MaximumLength 100 -Fallback '执行异常终止'
-                $title = "❌ $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '❌已失败' -Settings $settings
                 $messageLines += '状态：任务执行失败'
                 $messageLines += "目标：$watchTaskGoal"
                 if (-not [string]::IsNullOrWhiteSpace($durationInfo.Text)) {
@@ -146,7 +146,7 @@ try {
                 $messageLines += '操作：返回 Antigravity 查看详情'
             }
             else {
-                $title = "✅ $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '✅已完成' -Settings $settings
                 $messageLines += '状态：任务已完成'
                 $messageLines += "目标：$watchTaskGoal"
                 if (-not [string]::IsNullOrWhiteSpace($durationInfo.Text)) {

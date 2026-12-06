@@ -34,18 +34,18 @@ else {
 $watchGoal = Get-WatchTaskGoal -TaskGoal (Get-TaskGoal -Prompt $Goal -KnownSecrets $knownSecrets -MaxLength ([int]$settings.watch.maxGoalStorageLen)) -MaximumWatchGoalLength ([int]$settings.watch.maxWatchGoalLength)
 $timeText = (Get-Date).ToString('HH:mm')
 
-$icon = '✅'
+$statusShort = '✅已完成'
 $statusLine = '状态：任务已完成'
 $isUrgent = [bool]$Urgent
 switch ($Status) {
-    'failed'     { $icon = '❌'; $statusLine = '状态：任务执行失败'; $isUrgent = $true }
-    'permission' { $icon = '🔐'; $statusLine = '状态：需要授权';     $isUrgent = $true }
-    'choice'     { $icon = '👤'; $statusLine = '状态：需要你选择';   $isUrgent = $true }
-    'input'      { $icon = '👤'; $statusLine = '状态：需要你输入';   $isUrgent = $true }
-    'info'       { $icon = '📬'; $statusLine = '状态：状态提醒' }
+    'failed'     { $statusShort = '❌已失败'; $statusLine = '状态：任务执行失败'; $isUrgent = $true }
+    'permission' { $statusShort = '🔐需授权'; $statusLine = '状态：需要授权';     $isUrgent = $true }
+    'choice'     { $statusShort = '👤需选择'; $statusLine = '状态：需要你选择';   $isUrgent = $true }
+    'input'      { $statusShort = '👤需输入'; $statusLine = '状态：需要你输入';   $isUrgent = $true }
+    'info'       { $statusShort = '📬提醒';   $statusLine = '状态：状态提醒' }
 }
 
-$title = "$icon $projectName"
+$title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort $statusShort -Settings $settings
 $lines = @($statusLine, "目标：$watchGoal", "时间：$timeText")
 if (-not [string]::IsNullOrWhiteSpace($Action)) {
     $lines += "操作：$Action"

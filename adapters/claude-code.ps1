@@ -88,14 +88,15 @@ try {
             }
 
             $urgent = $true
-            $title = "👤 $projectName"
             if ($toolName -eq 'ExitPlanMode') {
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '📋待审批' -Settings $settings
                 $messageLines += '状态：计划已完成，需要你审批'
                 $messageLines += "目标：$watchTaskGoal"
                 $messageLines += "时间：$finishedTime"
                 $messageLines += '操作：返回 Claude Code 审批计划'
             }
             else {
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '👤需选择' -Settings $settings
                 $messageLines += '状态：需要你选择'
                 $messageLines += "目标：$watchTaskGoal"
                 $messageLines += "时间：$finishedTime"
@@ -104,7 +105,7 @@ try {
             break
         }
         '^Stop$' {
-            $title = "✅ $projectName"
+            $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '✅已完成' -Settings $settings
             $messageLines += '状态：任务已完成'
             $messageLines += "目标：$watchTaskGoal"
             if (-not [string]::IsNullOrWhiteSpace($durationInfo.Text)) {
@@ -127,17 +128,17 @@ try {
             $safeError = Limit-Text -Text (Protect-Text -Value $errorMessage -KnownSecrets $knownSecrets) -MaximumLength 120 -Fallback '未提供错误原因'
 
             if ($safeError -match '(?i)(timed?\s*out|timeout|超时|ETIMEDOUT|ESOCKETTIMEDOUT|408|504)') {
-                $title = "⏱ $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '⏱接口超时' -Settings $settings
                 $statusText = 'API接口超时'
                 $followUpAction = '请检查接口状态后重试'
             }
             elseif ($safeError -match '(?i)(network|connection|connect|socket|DNS|ENOTFOUND|ECONNREFUSED|ECONNRESET|网络|连接)') {
-                $title = "📡 $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '📡网络失败' -Settings $settings
                 $statusText = '网络连接失败'
                 $followUpAction = '请检查网络连接后重试'
             }
             else {
-                $title = "❌ $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '❌已失败' -Settings $settings
                 $statusText = '任务执行失败'
                 $followUpAction = '请返回 Claude Code 查看详情'
             }
@@ -160,21 +161,21 @@ try {
 
             switch ($notificationType) {
                 'permission_prompt' {
-                    $title = "🔐 $projectName"
+                    $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '🔐需授权' -Settings $settings
                     $messageLines += '状态：需要授权'
                     $messageLines += "目标：$watchTaskGoal"
                     $messageLines += "时间：$finishedTime"
                     $messageLines += '操作：返回 Claude Code 确认'
                 }
                 'agent_needs_input' {
-                    $title = "👤 $projectName"
+                    $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '👤需输入' -Settings $settings
                     $messageLines += '状态：需要你输入'
                     $messageLines += "目标：$watchTaskGoal"
                     $messageLines += "时间：$finishedTime"
                     $messageLines += '操作：返回 Claude Code 输入'
                 }
                 'elicitation_dialog' {
-                    $title = "👤 $projectName"
+                    $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '👤需确认' -Settings $settings
                     $messageLines += '状态：需要你确认或选择'
                     $messageLines += "目标：$watchTaskGoal"
                     $messageLines += "时间：$finishedTime"

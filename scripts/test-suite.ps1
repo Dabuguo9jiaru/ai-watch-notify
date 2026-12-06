@@ -194,6 +194,13 @@ try {
     $cmpNewer = Compare-SemVer -VersionA 'v2.2.0' -VersionB '2.1.0'
     $cmpSame  = Compare-SemVer -VersionA 'v2.1.0' -VersionB '2.1.0'
     Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($localVer) -and $cmpNewer -gt 0 -and $cmpSame -eq 0) -Name "自动更新版本读取与 SemVer 比对正常 (local=v$localVer)"
+
+    # 三段式标题（智能体图标 + 项目名 + 状态）与 Bark Logo URL 单元测试
+    $tClaude = Format-WatchTitle -AgentId 'claude-code' -ProjectName '佳明配置' -StatusShort '✅已完成'
+    $tCodex  = Format-WatchTitle -AgentId 'codex-desktop' -ProjectName 'Q-Solver' -StatusShort '🔐需授权'
+    $tAgy    = Format-WatchTitle -AgentId 'antigravity' -ProjectName '佳明配置' -StatusShort '👤需选择'
+    $pClaude = Get-AgentDisplayProfile -AgentId 'claude-code'
+    Assert-True -Condition ($tClaude -eq '🟠 佳明配置 · ✅已完成' -and $tCodex -eq '🟢 Q-Solver · 🔐需授权' -and $tAgy -eq '🚀 佳明配置 · 👤需选择' -and $pClaude.IconUrl -match '^https://') -Name "三段式智能体标题与 Bark Logo 图标正常 ($tClaude | $tCodex | $tAgy)"
 }
 finally {
     Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue

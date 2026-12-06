@@ -87,7 +87,7 @@ try {
     switch ($eventName) {
         'PreToolUse' {
             $urgent = $true
-            $title = "👤 $projectName"
+            $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '👤需选择' -Settings $settings
             $messageLines += '状态：需要你选择或输入'
             $messageLines += "目标：$watchTaskGoal"
             $messageLines += "时间：$timeText"
@@ -95,7 +95,7 @@ try {
         }
         'PermissionRequest' {
             $urgent = $true
-            $title = "🔐 $projectName"
+            $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '🔐需授权' -Settings $settings
             $messageLines += '状态：需要授权'
             $messageLines += "目标：$watchTaskGoal"
             $messageLines += "时间：$timeText"
@@ -104,16 +104,16 @@ try {
         'Stop' {
             $status = [string](Get-FirstValue -InputObject $hook -Names @('status', 'stop_status', 'stopStatus', 'outcome'))
             if ($status -match '(?i)^(success|succeeded|completed|complete)$') {
-                $title = "✅ $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '✅已完成' -Settings $settings
                 $messageLines += '状态：任务已完成'
             }
             elseif ($status -match '(?i)^(failed|failure|error|cancelled|canceled|interrupted)$') {
                 $urgent = $true
-                $title = "⚠️ $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '⚠️需查看' -Settings $settings
                 $messageLines += '状态：本轮结束，需要查看结果'
             }
             else {
-                $title = "📬 $projectName"
+                $title = Format-WatchTitle -AgentId $AgentId -ProjectName $projectName -StatusShort '📬已结束' -Settings $settings
                 $messageLines += '状态：Codex 本轮已结束'
             }
             $messageLines += "目标：$watchTaskGoal"

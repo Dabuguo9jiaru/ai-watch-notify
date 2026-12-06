@@ -127,6 +127,12 @@ function Send-BarkNotification {
         group      = $groupName
         level      = $level
     }
+    if (Get-Command Get-AgentDisplayProfile -ErrorAction SilentlyContinue) {
+        $agentProfile = Get-AgentDisplayProfile -AgentId $AgentId -Settings $Settings
+        if (-not [string]::IsNullOrWhiteSpace([string]$agentProfile.IconUrl)) {
+            $payload.icon = [string]$agentProfile.IconUrl
+        }
+    }
     if (-not [string]::IsNullOrWhiteSpace([string]$barkCfg.sound)) {
         $payload.sound = [string]$barkCfg.sound
     }

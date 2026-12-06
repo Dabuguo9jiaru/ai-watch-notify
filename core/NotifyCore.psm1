@@ -467,6 +467,65 @@ function Get-FollowUpAction {
     return ''
 }
 
+function Get-AgentDisplayProfile {
+    param(
+        [string]$AgentId,
+        [AllowNull()][System.Collections.IDictionary]$Settings = $null
+    )
+
+    $iconBase = 'https://cdn.jsdelivr.net/gh/Dabuguo9jiaru/ai-watch-notify@main/assets/icons'
+    $catalogIcons = @{
+        'claude-code'    = @{ Badge = '🟠'; IconUrl = "$iconBase/claude-code.png" }
+        'codex-desktop'  = @{ Badge = '🟢'; IconUrl = "$iconBase/codex-desktop.png" }
+        'antigravity'    = @{ Badge = '🚀'; IconUrl = "$iconBase/antigravity.png" }
+        'gemini-cli'     = @{ Badge = '✨'; IconUrl = "$iconBase/gemini-cli.png" }
+        'cursor'         = @{ Badge = '⚡'; IconUrl = "$iconBase/cursor.png" }
+        'windsurf'       = @{ Badge = '🌊'; IconUrl = "$iconBase/windsurf.png" }
+        'opencode'       = @{ Badge = '💻'; IconUrl = "$iconBase/opencode.png" }
+        'aider'          = @{ Badge = '🛠️'; IconUrl = "$iconBase/aider.png" }
+        'cline'          = @{ Badge = '🧩'; IconUrl = "$iconBase/cline.png" }
+        'trae'           = @{ Badge = '🔷'; IconUrl = "$iconBase/trae.png" }
+        'github-copilot' = @{ Badge = '🐙'; IconUrl = "$iconBase/github-copilot.png" }
+        'kiro'           = @{ Badge = '👻'; IconUrl = "$iconBase/kiro.png" }
+    }
+
+    $badge = '🤖'
+    $iconUrl = ''
+    if ($catalogIcons.ContainsKey($AgentId)) {
+        $badge = $catalogIcons[$AgentId].Badge
+        $iconUrl = $catalogIcons[$AgentId].IconUrl
+    }
+
+    if ($null -ne $Settings -and $Settings.Contains('agents') -and $Settings.agents.Contains($AgentId)) {
+        $agentCfg = $Settings.agents[$AgentId]
+        if ($agentCfg.Contains('badge') -and -not [string]::IsNullOrWhiteSpace([string]$agentCfg.badge)) {
+            $badge = [string]$agentCfg.badge
+        }
+        if ($agentCfg.Contains('iconUrl') -and -not [string]::IsNullOrWhiteSpace([string]$agentCfg.iconUrl)) {
+            $iconUrl = [string]$agentCfg.iconUrl
+        }
+    }
+
+    return [ordered]@{
+        Badge   = $badge
+        IconUrl = $iconUrl
+    }
+}
+
+function Format-WatchTitle {
+    param(
+        [string]$AgentId,
+        [string]$ProjectName,
+        [string]$StatusShort,
+        [AllowNull()][System.Collections.IDictionary]$Settings = $null
+    )
+
+    $profile = Get-AgentDisplayProfile -AgentId $AgentId -Settings $Settings
+    $shortProject = Limit-Text -Text $ProjectName -MaximumLength 14 -Fallback 'AI任务'
+    $shortStatus = if ([string]::IsNullOrWhiteSpace($StatusShort)) { '状态更新' } else { $StatusShort.Trim() }
+    return ('{0} {1} · {2}' -f $profile.Badge, $shortProject, $shortStatus)
+}
+
 function Resolve-ProjectName {
     param(
         [AllowNull()][string]$Cwd,
