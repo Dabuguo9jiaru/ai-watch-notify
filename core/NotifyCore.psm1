@@ -473,21 +473,20 @@ function Get-AgentDisplayProfile {
         [AllowNull()][System.Collections.IDictionary]$Settings = $null
     )
 
-    $iconBase = 'https://cdn.jsdelivr.net/gh/Dabuguo9jiaru/ai-watch-notify@main/assets/icons'
-    $iconVer = '?v=2.2.1'
+    $iconBase = 'https://cdn.jsdelivr.net/gh/Dabuguo9jiaru/ai-watch-notify@v2.2.2/assets/icons'
     $catalogIcons = @{
-        'claude-code'    = @{ Badge = '🟠'; IconUrl = "$iconBase/claude-code.png$iconVer" }
-        'codex-desktop'  = @{ Badge = '🟢'; IconUrl = "$iconBase/codex-desktop.png$iconVer" }
-        'antigravity'    = @{ Badge = '🚀'; IconUrl = "$iconBase/antigravity.png$iconVer" }
-        'gemini-cli'     = @{ Badge = '✨'; IconUrl = "$iconBase/gemini-cli.png$iconVer" }
-        'cursor'         = @{ Badge = '⚡'; IconUrl = "$iconBase/cursor.png$iconVer" }
-        'windsurf'       = @{ Badge = '🌊'; IconUrl = "$iconBase/windsurf.png$iconVer" }
-        'opencode'       = @{ Badge = '💻'; IconUrl = "$iconBase/opencode.png$iconVer" }
-        'aider'          = @{ Badge = '🛠️'; IconUrl = "$iconBase/aider.png$iconVer" }
-        'cline'          = @{ Badge = '🧩'; IconUrl = "$iconBase/cline.png$iconVer" }
-        'trae'           = @{ Badge = '🔷'; IconUrl = "$iconBase/trae.png$iconVer" }
-        'github-copilot' = @{ Badge = '🐙'; IconUrl = "$iconBase/github-copilot.png$iconVer" }
-        'kiro'           = @{ Badge = '👻'; IconUrl = "$iconBase/kiro.png$iconVer" }
+        'claude-code'    = @{ Badge = '🟠'; IconUrl = "$iconBase/claude-code.png" }
+        'codex-desktop'  = @{ Badge = '🟢'; IconUrl = "$iconBase/codex-desktop.png" }
+        'antigravity'    = @{ Badge = '🚀'; IconUrl = "$iconBase/antigravity.png" }
+        'gemini-cli'     = @{ Badge = '✨'; IconUrl = "$iconBase/gemini-cli.png" }
+        'cursor'         = @{ Badge = '⚡'; IconUrl = "$iconBase/cursor.png" }
+        'windsurf'       = @{ Badge = '🌊'; IconUrl = "$iconBase/windsurf.png" }
+        'opencode'       = @{ Badge = '💻'; IconUrl = "$iconBase/opencode.png" }
+        'aider'          = @{ Badge = '🛠️'; IconUrl = "$iconBase/aider.png" }
+        'cline'          = @{ Badge = '🧩'; IconUrl = "$iconBase/cline.png" }
+        'trae'           = @{ Badge = '🔷'; IconUrl = "$iconBase/trae.png" }
+        'github-copilot' = @{ Badge = '🐙'; IconUrl = "$iconBase/github-copilot.png" }
+        'kiro'           = @{ Badge = '👻'; IconUrl = "$iconBase/kiro.png" }
     }
 
     $badge = '🤖'
