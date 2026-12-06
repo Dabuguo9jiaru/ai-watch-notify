@@ -475,31 +475,37 @@ function Get-AgentDisplayProfile {
 
     $iconBase = 'https://cdn.jsdelivr.net/gh/Dabuguo9jiaru/ai-watch-notify@v2.2.2/assets/icons'
     $catalogIcons = @{
-        'claude-code'    = @{ Badge = '🟠'; IconUrl = "$iconBase/claude-code.png" }
-        'codex-desktop'  = @{ Badge = '🟢'; IconUrl = "$iconBase/codex-desktop.png" }
-        'antigravity'    = @{ Badge = '🚀'; IconUrl = "$iconBase/antigravity.png" }
-        'gemini-cli'     = @{ Badge = '✨'; IconUrl = "$iconBase/gemini-cli.png" }
-        'cursor'         = @{ Badge = '⚡'; IconUrl = "$iconBase/cursor.png" }
-        'windsurf'       = @{ Badge = '🌊'; IconUrl = "$iconBase/windsurf.png" }
-        'opencode'       = @{ Badge = '💻'; IconUrl = "$iconBase/opencode.png" }
-        'aider'          = @{ Badge = '🛠️'; IconUrl = "$iconBase/aider.png" }
-        'cline'          = @{ Badge = '🧩'; IconUrl = "$iconBase/cline.png" }
-        'trae'           = @{ Badge = '🔷'; IconUrl = "$iconBase/trae.png" }
-        'github-copilot' = @{ Badge = '🐙'; IconUrl = "$iconBase/github-copilot.png" }
-        'kiro'           = @{ Badge = '👻'; IconUrl = "$iconBase/kiro.png" }
+        'claude-code'    = @{ Tag = 'Claude';   IconUrl = "$iconBase/claude-code.png" }
+        'codex-desktop'  = @{ Tag = 'Codex';    IconUrl = "$iconBase/codex-desktop.png" }
+        'antigravity'    = @{ Tag = 'AGY';      IconUrl = "$iconBase/antigravity.png" }
+        'gemini-cli'     = @{ Tag = 'Gemini';   IconUrl = "$iconBase/gemini-cli.png" }
+        'cursor'         = @{ Tag = 'Cursor';   IconUrl = "$iconBase/cursor.png" }
+        'windsurf'       = @{ Tag = 'Windsurf'; IconUrl = "$iconBase/windsurf.png" }
+        'opencode'       = @{ Tag = 'OpenCode'; IconUrl = "$iconBase/opencode.png" }
+        'aider'          = @{ Tag = 'Aider';    IconUrl = "$iconBase/aider.png" }
+        'cline'          = @{ Tag = 'Cline';    IconUrl = "$iconBase/cline.png" }
+        'trae'           = @{ Tag = 'Trae';     IconUrl = "$iconBase/trae.png" }
+        'github-copilot' = @{ Tag = 'Copilot';  IconUrl = "$iconBase/github-copilot.png" }
+        'kiro'           = @{ Tag = 'Kiro';     IconUrl = "$iconBase/kiro.png" }
     }
 
-    $badge = '🤖'
+    $tag = 'AI'
     $iconUrl = ''
     if ($catalogIcons.ContainsKey($AgentId)) {
-        $badge = $catalogIcons[$AgentId].Badge
+        $tag = $catalogIcons[$AgentId].Tag
         $iconUrl = $catalogIcons[$AgentId].IconUrl
+    }
+    elseif (-not [string]::IsNullOrWhiteSpace($AgentId)) {
+        $cleanTag = ($AgentId -replace '[^a-zA-Z0-9]', '').ToUpperInvariant()
+        if ($cleanTag.Length -gt 0) {
+            $tag = $cleanTag.Substring(0, [math]::Min(4, $cleanTag.Length))
+        }
     }
 
     if ($null -ne $Settings -and $Settings.Contains('agents') -and $Settings.agents.Contains($AgentId)) {
         $agentCfg = $Settings.agents[$AgentId]
-        if ($agentCfg.Contains('badge') -and -not [string]::IsNullOrWhiteSpace([string]$agentCfg.badge)) {
-            $badge = [string]$agentCfg.badge
+        if ($agentCfg.Contains('shortTag') -and -not [string]::IsNullOrWhiteSpace([string]$agentCfg.shortTag)) {
+            $tag = [string]$agentCfg.shortTag
         }
         if ($agentCfg.Contains('iconUrl') -and -not [string]::IsNullOrWhiteSpace([string]$agentCfg.iconUrl)) {
             $iconUrl = [string]$agentCfg.iconUrl
@@ -507,7 +513,7 @@ function Get-AgentDisplayProfile {
     }
 
     return [ordered]@{
-        Badge   = $badge
+        Tag     = $tag
         IconUrl = $iconUrl
     }
 }
@@ -521,16 +527,9 @@ function Format-WatchTitle {
     )
 
     $profile = Get-AgentDisplayProfile -AgentId $AgentId -Settings $Settings
-    $shortProject = Limit-Text -Text $ProjectName -MaximumLength 14 -Fallback 'AI任务'
+    $shortProject = Limit-Text -Text $ProjectName -MaximumLength 12 -Fallback 'AI任务'
     $shortStatus = if ([string]::IsNullOrWhiteSpace($StatusShort)) { '状态更新' } else { $StatusShort.Trim() }
-
-    # Bark 通道已携带智能体官方 Logo 头像（icon URL），标题不再重复显示 🟠/🟢/🚀 等符号
-    $isBarkWithIcon = ($null -ne $Settings -and [string]$Settings.activeProvider -eq 'bark' -and -not [string]::IsNullOrWhiteSpace([string]$profile.IconUrl))
-    if ($isBarkWithIcon) {
-        return ('{0} · {1}' -f $shortProject, $shortStatus)
-    }
-
-    return ('{0} {1} · {2}' -f $profile.Badge, $shortProject, $shortStatus)
+    return ('[{0}] {1} · {2}' -f $profile.Tag, $shortProject, $shortStatus)
 }
 
 function Resolve-ProjectName {

@@ -195,16 +195,12 @@ try {
     $cmpSame  = Compare-SemVer -VersionA 'v2.1.0' -VersionB '2.1.0'
     Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($localVer) -and $cmpNewer -gt 0 -and $cmpSame -eq 0) -Name "自动更新版本读取与 SemVer 比对正常 (local=v$localVer)"
 
-    # 标题格式与 Bark Logo 图标单元测试（Bark 有官方 Logo 时不带 🟠/🟢/🚀，其他通道保留）
-    $barkSettings = Get-DefaultSettings
-    $barkSettings.activeProvider = 'bark'
-    $poSettings = Get-DefaultSettings
-    $poSettings.activeProvider = 'pushover'
-    $tBark   = Format-WatchTitle -AgentId 'antigravity' -ProjectName '佳明配置' -StatusShort '✅已完成' -Settings $barkSettings
-    $tClaude = Format-WatchTitle -AgentId 'claude-code' -ProjectName '佳明配置' -StatusShort '✅已完成' -Settings $poSettings
-    $tCodex  = Format-WatchTitle -AgentId 'codex-desktop' -ProjectName 'Q-Solver' -StatusShort '🔐需授权' -Settings $poSettings
+    # 短名称三段式标题（[Claude]/[Codex]/[AGY]）与 Bark Logo 图标单元测试
+    $tClaude = Format-WatchTitle -AgentId 'claude-code' -ProjectName '佳明配置' -StatusShort '✅已完成'
+    $tCodex  = Format-WatchTitle -AgentId 'codex-desktop' -ProjectName 'Q-Solver' -StatusShort '🔐需授权'
+    $tAgy    = Format-WatchTitle -AgentId 'antigravity' -ProjectName '佳明配置' -StatusShort '👤需选择'
     $pAgy    = Get-AgentDisplayProfile -AgentId 'antigravity'
-    Assert-True -Condition ($tBark -eq '佳明配置 · ✅已完成' -and $tClaude -eq '🟠 佳明配置 · ✅已完成' -and $tCodex -eq '🟢 Q-Solver · 🔐需授权' -and $pAgy.IconUrl -match '^https://cdn\.jsdelivr\.net/') -Name "Bark 无冗余符号标题 + 官方 Logo 与非 Bark 三段式标题正常 ($tBark | $tClaude)"
+    Assert-True -Condition ($tClaude -eq '[Claude] 佳明配置 · ✅已完成' -and $tCodex -eq '[Codex] Q-Solver · 🔐需授权' -and $tAgy -eq '[AGY] 佳明配置 · 👤需选择' -and $pAgy.IconUrl -match '^https://cdn\.jsdelivr\.net/') -Name "短名称三段式标题与官方 Logo 正常 ($tClaude | $tCodex | $tAgy)"
 }
 finally {
     Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue

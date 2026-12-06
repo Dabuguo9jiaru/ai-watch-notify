@@ -38,10 +38,10 @@ Bark / PushPlus(微信) / ntfy / Pushover / Webhook
 手机推送 → Garmin Connect / Apple Watch 智能通知震动
 ```
 
-手表端显示效果示例（三段式标题：`智能体图标 + 项目名 · 状态`，iPhone Bark 同时展示对应智能体 Logo）：
+手表端显示效果示例（三段式标题：`[智能体代号] 项目名 · 状态`，iPhone Bark 同时展示对应智能体官方 Logo）：
 
 ```text
-🟠 MyProject · ✅已完成
+[Claude] MyProject · ✅已完成
 状态：任务已完成
 目标：重构通知引擎并补齐回归测试
 完成：19:50｜耗时：3分28秒
@@ -49,7 +49,7 @@ Bark / PushPlus(微信) / ntfy / Pushover / Webhook
 ```
 
 ```text
-🚀 MyProject · 👤需选择
+[AGY] MyProject · 👤需选择
 状态：需要你选择
 目标：选择主推送通道方案
 时间：19:52
