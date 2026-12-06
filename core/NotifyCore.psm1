@@ -474,19 +474,20 @@ function Get-AgentDisplayProfile {
     )
 
     $iconBase = 'https://cdn.jsdelivr.net/gh/Dabuguo9jiaru/ai-watch-notify@main/assets/icons'
+    $iconVer = '?v=2.2.1'
     $catalogIcons = @{
-        'claude-code'    = @{ Badge = '🟠'; IconUrl = "$iconBase/claude-code.png" }
-        'codex-desktop'  = @{ Badge = '🟢'; IconUrl = "$iconBase/codex-desktop.png" }
-        'antigravity'    = @{ Badge = '🚀'; IconUrl = "$iconBase/antigravity.png" }
-        'gemini-cli'     = @{ Badge = '✨'; IconUrl = "$iconBase/gemini-cli.png" }
-        'cursor'         = @{ Badge = '⚡'; IconUrl = "$iconBase/cursor.png" }
-        'windsurf'       = @{ Badge = '🌊'; IconUrl = "$iconBase/windsurf.png" }
-        'opencode'       = @{ Badge = '💻'; IconUrl = "$iconBase/opencode.png" }
-        'aider'          = @{ Badge = '🛠️'; IconUrl = "$iconBase/aider.png" }
-        'cline'          = @{ Badge = '🧩'; IconUrl = "$iconBase/cline.png" }
-        'trae'           = @{ Badge = '🔷'; IconUrl = "$iconBase/trae.png" }
-        'github-copilot' = @{ Badge = '🐙'; IconUrl = "$iconBase/github-copilot.png" }
-        'kiro'           = @{ Badge = '👻'; IconUrl = "$iconBase/kiro.png" }
+        'claude-code'    = @{ Badge = '🟠'; IconUrl = "$iconBase/claude-code.png$iconVer" }
+        'codex-desktop'  = @{ Badge = '🟢'; IconUrl = "$iconBase/codex-desktop.png$iconVer" }
+        'antigravity'    = @{ Badge = '🚀'; IconUrl = "$iconBase/antigravity.png$iconVer" }
+        'gemini-cli'     = @{ Badge = '✨'; IconUrl = "$iconBase/gemini-cli.png$iconVer" }
+        'cursor'         = @{ Badge = '⚡'; IconUrl = "$iconBase/cursor.png$iconVer" }
+        'windsurf'       = @{ Badge = '🌊'; IconUrl = "$iconBase/windsurf.png$iconVer" }
+        'opencode'       = @{ Badge = '💻'; IconUrl = "$iconBase/opencode.png$iconVer" }
+        'aider'          = @{ Badge = '🛠️'; IconUrl = "$iconBase/aider.png$iconVer" }
+        'cline'          = @{ Badge = '🧩'; IconUrl = "$iconBase/cline.png$iconVer" }
+        'trae'           = @{ Badge = '🔷'; IconUrl = "$iconBase/trae.png$iconVer" }
+        'github-copilot' = @{ Badge = '🐙'; IconUrl = "$iconBase/github-copilot.png$iconVer" }
+        'kiro'           = @{ Badge = '👻'; IconUrl = "$iconBase/kiro.png$iconVer" }
     }
 
     $badge = '🤖'
@@ -523,6 +524,13 @@ function Format-WatchTitle {
     $profile = Get-AgentDisplayProfile -AgentId $AgentId -Settings $Settings
     $shortProject = Limit-Text -Text $ProjectName -MaximumLength 14 -Fallback 'AI任务'
     $shortStatus = if ([string]::IsNullOrWhiteSpace($StatusShort)) { '状态更新' } else { $StatusShort.Trim() }
+
+    # Bark 通道已携带智能体官方 Logo 头像（icon URL），标题不再重复显示 🟠/🟢/🚀 等符号
+    $isBarkWithIcon = ($null -ne $Settings -and [string]$Settings.activeProvider -eq 'bark' -and -not [string]::IsNullOrWhiteSpace([string]$profile.IconUrl))
+    if ($isBarkWithIcon) {
+        return ('{0} · {1}' -f $shortProject, $shortStatus)
+    }
+
     return ('{0} {1} · {2}' -f $profile.Badge, $shortProject, $shortStatus)
 }
 
